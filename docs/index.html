@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vieses Cognitivos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --text: #e8e4dc;
+    --muted: #6e6b7a;
+    --accent-mem: #f5c842;
+    --accent-soc: #e05c5c;
+    --accent-dec: #5ca8e0;
+    --accent-info: #7ec96e;
+    --accent-self: #c46ee0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.06;
+  }
+
+  header {
+    padding: 4rem 3rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.3rem;
+  }
+
+  h1 em { font-style: italic; font-weight: 400; color: var(--muted); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 480px;
+    line-height: 1.6;
+    margin-top: 1rem;
+  }
+
+  .controls {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .controls-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 1rem; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem 0.7rem 2.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus { border-color: var(--muted); }
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  .mode-toggle {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    padding: 0.55rem 1.1rem;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .mode-btn.active { background: var(--border); color: var(--text); }
+  .mode-btn:hover:not(.active) { color: var(--text); }
+
+  .filter-row, .prof-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .prof-row { display: none; }
+  .prof-row.visible { display: flex; }
+
+  .filter-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover { color: var(--text); border-color: var(--muted); }
+  .filter-btn.active { color: var(--bg); border-color: transparent; font-weight: 400; }
+  .filter-btn[data-cat="todos"].active   { background: var(--text); }
+  .filter-btn[data-cat="memoria"].active { background: var(--accent-mem); }
+  .filter-btn[data-cat="social"].active  { background: var(--accent-soc); }
+  .filter-btn[data-cat="decisao"].active { background: var(--accent-dec); }
+  .filter-btn[data-cat="info"].active    { background: var(--accent-info); }
+  .filter-btn[data-cat="self"].active    { background: var(--accent-self); }
+
+  .prof-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .prof-btn:hover { color: var(--text); border-color: var(--muted); }
+  .prof-btn.active {
+    background: rgba(196,110,224,0.15);
+    border-color: var(--accent-self);
+    color: var(--accent-self);
+  }
+
+  .prof-icon { font-size: 0.85rem; line-height: 1; }
+
+  .prof-banner {
+    display: none;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 1.5rem;
+  }
+
+  .prof-banner.visible { display: block; }
+
+  .prof-banner-inner {
+    background: rgba(196,110,224,0.06);
+    border: 1px solid rgba(196,110,224,0.2);
+    border-radius: 10px;
+    padding: 1rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .prof-banner-emoji { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+
+  .prof-banner-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+
+  .prof-banner-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  .count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 0 3rem;
+    max-width: 1100px;
+    margin: 0 auto 1.5rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem 6rem;
+    background: var(--border);
+  }
+
+  .card {
+    background: var(--bg);
+    padding: 1.8rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0;
+    transition: height 0.3s ease;
+  }
+
+  .card:hover { background: var(--surface); }
+  .card:hover::before { height: 100%; }
+
+  .card[data-cat="memoria"]::before { background: var(--accent-mem); }
+  .card[data-cat="social"]::before  { background: var(--accent-soc); }
+  .card[data-cat="decisao"]::before { background: var(--accent-dec); }
+  .card[data-cat="info"]::before    { background: var(--accent-info); }
+  .card[data-cat="self"]::before    { background: var(--accent-self); }
+
+  .card-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    display: inline-block;
+  }
+
+  .card[data-cat="memoria"] .card-tag { color: var(--accent-mem); }
+  .card[data-cat="social"] .card-tag  { color: var(--accent-soc); }
+  .card[data-cat="decisao"] .card-tag { color: var(--accent-dec); }
+  .card[data-cat="info"] .card-tag    { color: var(--accent-info); }
+  .card[data-cat="self"] .card-tag    { color: var(--accent-self); }
+
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+
+  .card p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+  .expand-hint {
+    margin-top: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #3a3850;
+    transition: color 0.2s;
+  }
+
+  .card:hover .expand-hint { color: var(--muted); }
+  .card.hidden { display: none; }
+
+  .empty {
+    grid-column: 1 / -1;
+    padding: 4rem;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+  }
+
+  .modal-overlay {
+    display: flex;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    padding: 2.5rem;
+    position: relative;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 1.2rem; right: 1.2rem;
+    background: none; border: none;
+    color: var(--muted); cursor: pointer;
+    font-size: 1.4rem; line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); }
+  .modal .card-tag { margin-bottom: 1rem; }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .modal p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal .example {
+    padding: 1rem 1.2rem;
+    background: rgba(255,255,255,0.03);
+    border-left: 2px solid var(--border);
+    font-size: 0.88rem;
+    font-style: italic;
+    color: #8a8798;
+    line-height: 1.65;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal .antidote-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .modal .antidote { font-size: 0.88rem; line-height: 1.65; color: var(--text); }
+
+  @media (max-width: 600px) {
+    header, .controls, .count, .prof-banner { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .grid { padding: 0 1.5rem 4rem; }
+    .card { padding: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Psicologia Cognitiva · 99 vieses</p>
+  <h1>A mente que<br><em>nos engana</em></h1>
+  <p class="subtitle">Atalhos mentais que distorcem a realidade. Clique em qualquer viés para explorar com profundidade.</p>
+</header>
+
+<div class="controls">
+  <div class="controls-row">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Buscar viés..." id="searchInput">
+    </div>
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="cat">Categorias</button>
+      <button class="mode-btn" data-mode="prof">Por Perfil</button>
+    </div>
+  </div>
+
+  <div class="filter-row" id="catRow">
+    <button class="filter-btn active" data-cat="todos">Todos</button>
+    <button class="filter-btn" data-cat="memoria">Memória</button>
+    <button class="filter-btn" data-cat="social">Social</button>
+    <button class="filter-btn" data-cat="decisao">Decisão</button>
+    <button class="filter-btn" data-cat="info">Informação</button>
+    <button class="filter-btn" data-cat="self">Eu & Identidade</button>
+  </div>
+
+  <div class="prof-row" id="profRow">
+    <button class="prof-btn active" data-prof="todos"><span class="prof-icon">✦</span> Todos</button>
+    <button class="prof-btn" data-prof="designer"><span class="prof-icon">🎨</span> Designer</button>
+    <button class="prof-btn" data-prof="advogado"><span class="prof-icon">⚖️</span> Advogado</button>
+    <button class="prof-btn" data-prof="empresario"><span class="prof-icon">💼</span> Empresário</button>
+    <button class="prof-btn" data-prof="rh"><span class="prof-icon">👥</span> RH</button>
+    <button class="prof-btn" data-prof="programador"><span class="prof-icon">💻</span> Programador</button>
+    <button class="prof-btn" data-prof="servidor"><span class="prof-icon">🏛️</span> Servidor Público</button>
+    <button class="prof-btn" data-prof="engenheiro"><span class="prof-icon">⚙️</span> Engenheiro</button>
+    <button class="prof-btn" data-prof="artista"><span class="prof-icon">🖌️</span> Artista</button>
+    <button class="prof-btn" data-prof="vendedor"><span class="prof-icon">🎯</span> Vendedor</button>
+    <button class="prof-btn" data-prof="corretor"><span class="prof-icon">🏠</span> Corretor</button>
+    <button class="prof-btn" data-prof="professor"><span class="prof-icon">📚</span> Professor</button>
+    <button class="prof-btn" data-prof="medico"><span class="prof-icon">🩺</span> Médico</button>
+    <button class="prof-btn" data-prof="publicitario"><span class="prof-icon">📣</span> Publicitário</button>
+    <button class="prof-btn" data-prof="esportista"><span class="prof-icon">🏃</span> Esportista</button>
+    <button class="prof-btn" data-prof="investidor"><span class="prof-icon">📈</span> Investidor</button>
+    <button class="prof-btn" data-prof="jornalista"><span class="prof-icon">📰</span> Jornalista</button>
+    <button class="prof-btn" data-prof="politico"><span class="prof-icon">🗳️</span> Político</button>
+    <button class="prof-btn" data-prof="pesquisador"><span class="prof-icon">🔬</span> Pesquisador</button>
+    <button class="prof-btn" data-prof="estudante"><span class="prof-icon">🎓</span> Estudante</button>
+    <button class="prof-btn" data-prof="cuidador"><span class="prof-icon">🤲</span> Cuidador</button>
+    <button class="prof-btn" data-prof="operario"><span class="prof-icon">🔧</span> Operário</button>
+    <button class="prof-btn" data-prof="cozinheiro"><span class="prof-icon">👨‍🍳</span> Cozinheiro</button>
+    <button class="prof-btn" data-prof="entregador"><span class="prof-icon">📦</span> Entregador</button>
+    <button class="prof-btn" data-prof="motorista"><span class="prof-icon">🚗</span> Motorista</button>
+    <button class="prof-btn" data-prof="contador"><span class="prof-icon">🧾</span> Contador</button>
+    <button class="prof-btn" data-prof="modelo"><span class="prof-icon">✨</span> Modelo</button>
+  </div>
+</div>
+
+<div class="prof-banner" id="profBanner">
+  <div class="prof-banner-inner">
+    <div class="prof-banner-emoji" id="bannerIcon"></div>
+    <div>
+      <p class="prof-banner-name" id="bannerName"></p>
+      <p class="prof-banner-desc" id="bannerDesc"></p>
+    </div>
+  </div>
+</div>
+
+<p class="count" id="countLabel"></p>
+<div class="grid" id="grid"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Fechar">×</button>
+    <p class="card-tag" id="mTag"></p>
+    <h2 id="mName"></h2>
+    <p id="mDesc"></p>
+    <div class="example" id="mExample"></div>
+    <p class="antidote-label">Antídoto</p>
+    <p class="antidote" id="mAntidote"></p>
+  </div>
+</div>
+
+<script>
+const catNames = {
+  memoria: 'Memória',
+  social: 'Social',
+  decisao: 'Decisão',
+  info: 'Informação',
+  self: 'Eu & Identidade'
+};
+
+const professions = {
+  // Clustering Ilusório → Viés de Comprometimento: designer que assumiu direção pública não consegue pivotar.
+  // Efeito de Impacto → Efeito de Verdade Ilusória: a repetição do próprio trabalho cria falsa sensação de que "funciona".
+  designer:    { label: 'Designer',         icon: '🎨', desc: 'Vieses que distorcem o processo criativo, a avaliação de soluções e a relação com o próprio trabalho.', biases: ['Viés de Confirmação','Efeito Halo','Efeito IKEA','Viés de Comprometimento','Viés de Fluência','Efeito de Mera Exposição','Superioridade Ilusória','Viés de Ponto Cego','Efeito de Verdade Ilusória'] },
+
+  // Mantido: set clássico da literatura de vieses jurídicos. Todos justificados.
+  advogado:    { label: 'Advogado',          icon: '⚖️', desc: 'Vieses que afetam a interpretação de evidências, a construção de argumentos e a relação com clientes e oponentes.', biases: ['Viés de Confirmação','Viés de Ancoragem','Viés de Narrativa','Realismo Ingênuo','Excesso de Confiança','Viés de Atribuição Hostil','Viés de Endogrupo','Efeito de Pseudo-Certeza','Efeito de Enquadramento'] },
+
+  // Mantido: set de behavioral economics aplicado à gestão. Todos documentados na literatura.
+  empresario:  { label: 'Empresário',        icon: '💼', desc: 'Vieses que comprometem decisões estratégicas, avaliação de riscos e a gestão de pessoas e investimentos.', biases: ['Viés de Planejamento','Excesso de Confiança','Falácia do Custo Irrecuperável','Ilusão de Controle','Viés de Otimismo','Aversão à Perda','Negligência da Taxa Base','Efeito IKEA','Viés de Curto Prazo'] },
+
+  // Efeito de Contato → Homogeneidade do Exogrupo: ver todos os candidatos de outro perfil como "iguais".
+  // Efeito Ator-Observador → Viés de Cortesia: RH recebe feedback mascarado em pesquisas e entrevistas de desligamento.
+  rh:          { label: 'Recursos Humanos',  icon: '👥', desc: 'Vieses que distorcem contratações, avaliações de desempenho e a percepção de pessoas e grupos.', biases: ['Efeito Halo','Viés de Similaridade','Viés de Endogrupo','Viés de Gênero Implícito','Homogeneidade do Exogrupo','Viés de Atribuição Fundamental','Efeito de Falso Consenso','Viés de Cortesia','Viés de Confirmação'] },
+
+  // Clustering Ilusório → Viés de Automação: confiar cegamente em ferramentas, linters, IA e outputs de build.
+  programador: { label: 'Programador',       icon: '💻', desc: 'Vieses que afetam estimativas, avaliação do próprio código e a visão sobre sistemas complexos.', biases: ['Ilusão de Profundidade Explicativa','Viés de Planejamento','Viés de Confirmação','Excesso de Confiança','Efeito IKEA','Superioridade Ilusória','Efeito de Recência','Viés de Automação','Viés de Ponto Cego'] },
+
+  // Mantido: set perfeito para burocracia e inércia institucional.
+  servidor:    { label: 'Servidor Público',  icon: '🏛️', desc: 'Vieses que reforçam a inércia burocrática, a resistência a mudanças e a percepção de grupos e autoridade.', biases: ['Viés do Status Quo','Viés de Omissão','Pensamento de Grupo (Groupthink)','Viés de Autoridade','Negligência do Escopo','Realismo Ingênuo','Viés de Endogrupo','Viés da Consistência','Efeito de Reatância'] },
+
+  // Efeito de Geração → Viés de Automação: engenheiro confia demais em simulações e softwares sem questionar outputs.
+  engenheiro:  { label: 'Engenheiro',        icon: '⚙️', desc: 'Vieses que impactam o planejamento de projetos, análise de dados e excesso de confiança em modelos e sistemas.', biases: ['Viés de Planejamento','Excesso de Confiança','Ilusão de Controle','Insensibilidade ao Tamanho da Amostra','Viés de Confirmação','Clustering Ilusório','Viés de Automação','Viés de Proporção','Negligência da Taxa Base'] },
+
+  // Efeito de Contágio Social → Efeito de Falsa Singularidade: artista crê que sua voz criativa é genuinamente única.
+  artista:     { label: 'Artista',           icon: '🖌️', desc: 'Vieses que distorcem a autocrítica, o valor atribuído ao próprio trabalho e a relação com feedback externo.', biases: ['Efeito de Mera Exposição','Síndrome do Impostor','Dissonância Cognitiva','Realismo Ingênuo','Viés de Autoatribuição','Efeito IKEA','Viés de Ponto Cego','Efeito Spotlight','Efeito de Falsa Singularidade'] },
+
+  // Efeito de Contágio Social → Efeito de Escassez: urgência artificial é a técnica central de vendas.
+  vendedor:    { label: 'Vendedor',          icon: '🎯', desc: 'Vieses usados e sofridos em negociações, precificação e influência sobre decisões de compra.', biases: ['Viés de Ancoragem','Efeito de Decoy','Efeito Manada','Viés de Autoridade','Efeito de Mera Exposição','Efeito de Pseudo-Certeza','Viés de Similaridade','Aversão à Perda','Efeito de Escassez'] },
+
+  // Mantido: set clássico de behavioral economics aplicado a imóveis.
+  corretor:    { label: 'Corretor',          icon: '🏠', desc: 'Vieses que afetam a precificação de imóveis, a percepção de valor e a tomada de decisão de compra e venda.', biases: ['Viés de Ancoragem','Efeito de Dotação','Efeito de Decoy','Aversão à Perda','Viés de Otimismo','Ilusão de Controle','Viés de Narrativa','Viés de Confirmação','Efeito de Enquadramento'] },
+
+  // Efeito de Primazia → Viés de Cortesia: alunos raramente dão feedback honesto — professor vive em câmara de eco.
+  professor:   { label: 'Professor',         icon: '📚', desc: 'Vieses que distorcem a avaliação de alunos, a percepção do próprio ensino e a relação com o conhecimento.', biases: ['Efeito Dunning-Kruger','Viés de Confirmação','Efeito Halo','Realismo Ingênuo','Viés de Introspecção','Viés de Projeção','Superioridade Ilusória','Viés de Ponto Cego','Viés de Cortesia'] },
+
+  // Mantido: o set mais documentado na literatura — Kahneman, Croskerry, Groopman. Perfeito como está.
+  medico:      { label: 'Médico',            icon: '🩺', desc: 'Vieses que comprometem diagnósticos, avaliação de tratamentos e a relação com pacientes e evidências clínicas.', biases: ['Viés de Disponibilidade','Excesso de Confiança','Negligência da Taxa Base','Viés de Confirmação','Efeito de Representatividade','Insensibilidade ao Tamanho da Amostra','Viés de Autoridade','Negligência da Empatia','Viés de Ponto Cego'] },
+
+  // Efeito de Falso Consenso → Efeito de Verdade Ilusória: repetição é a ferramenta central do publicitário — e também o afeta.
+  publicitario: { label: 'Publicitário',     icon: '📣', desc: 'Vieses explorados em campanhas e que afetam a percepção de marcas, mensagens e público-alvo.', biases: ['Efeito de Mera Exposição','Viés de Fluência','Viés de Narrativa','Efeito Halo','Viés de Negatividade','Efeito de Enquadramento','Viés de Disponibilidade','Efeito Manada','Efeito de Verdade Ilusória'] },
+
+  // Efeito de Impacto → Viés de Resultado: atleta julga qualidade do treino pelo placar, não pela execução técnica.
+  esportista:  { label: 'Esportista',        icon: '🏃', desc: 'Vieses que afetam a performance, a análise de resultados e a mentalidade competitiva e pós-jogo.', biases: ['Excesso de Confiança','Viés de Autoatribuição','Falácia do Apostador','Ilusão de Controle','Viés de Resultado','Viés da Retrospectiva','Dissonância Cognitiva','Viés de Otimismo','Efeito de Recência'] },
+
+  // Viés da Retrospectiva → Efeito de Disposição: o viés mais documentado em finanças comportamentais (Shefrin & Statman, 1985).
+  investidor:  { label: 'Investidor',        icon: '📈', desc: 'Vieses que distorcem decisões financeiras, avaliação de risco e comportamento frente ao mercado.', biases: ['Aversão à Perda','Falácia do Apostador','Viés de Confirmação','Excesso de Confiança','Efeito de Dotação','Desconto Hiperbólico','Viés de Disponibilidade','Negligência da Taxa Base','Efeito de Disposição'] },
+
+  // Clustering Ilusório → Viés de Verificação Seletiva: jornalista fact-checa com mais rigor apenas o que contradiz sua narrativa.
+  jornalista:  { label: 'Jornalista',        icon: '📰', desc: 'Vieses que afetam a seleção de pautas, a interpretação de dados e a relação com fontes e público.', biases: ['Viés de Confirmação','Viés de Narrativa','Viés de Negatividade','Viés de Disponibilidade','Viés de Verificação Seletiva','Efeito de Enquadramento','Efeito de Falso Consenso','Viés de Ponto Cego','Efeito de Desinformação'] },
+
+  // Efeito Manada → Viés de Comprometimento: político não pode recuar de posições públicas sem custo político enorme.
+  politico:    { label: 'Político',          icon: '🗳️', desc: 'Vieses que distorcem a percepção de grupos, a tomada de decisão coletiva e a relação com poder e oposição.', biases: ['Viés de Endogrupo','Realismo Ingênuo','Pensamento de Grupo (Groupthink)','Viés de Confirmação','Viés de Comprometimento','Viés de Autoridade','Dissonância Cognitiva','Superioridade Ilusória','Viés de Atribuição Hostil'] },
+
+  // Viés da Conjunção → Viés de Verificação Seletiva: pesquisador aplica ceticismo maior a estudos que contradizem sua hipótese.
+  // Efeito de Geração → Viés de Resultado: julga a qualidade da metodologia pelo resultado encontrado, não pelo rigor do processo.
+  pesquisador: { label: 'Pesquisador',       icon: '🔬', desc: 'Vieses que ameaçam a validade científica, a interpretação de dados e a objetividade metodológica.', biases: ['Viés de Confirmação','Excesso de Confiança','Insensibilidade ao Tamanho da Amostra','Viés de Verificação Seletiva','Efeito de Representatividade','Viés de Resultado','Realismo Ingênuo','Viés de Ponto Cego','Negligência de Probabilidade'] },
+
+  // Efeito de Primazia → Efeito Zeigarnik: tarefas inacabadas ficam em loop — estudante precisa entender isso para estudar melhor.
+  // Efeito de Recência → Efeito de Espaçamento: o insight mais importante da neurociência do aprendizado para quem maratona em vez de espaçar.
+  estudante:   { label: 'Estudante',         icon: '🎓', desc: 'Vieses que distorcem o aprendizado, a autoavaliação e as decisões sobre tempo, esforço e carreira.', biases: ['Efeito Dunning-Kruger','Viés de Confirmação','Desconto Hiperbólico','Falácia do Custo Irrecuperável','Efeito Zeigarnik','Efeito de Espaçamento','Síndrome do Impostor','Viés de Otimismo','Efeito de Geração'] },
+
+  // Efeito de Impacto → Efeito de Contágio Social: cuidador absorve o estado emocional de pacientes — mecanismo central do burnout.
+  // Viés de Autoatribuição → Viés de Cortesia: pacientes e familiares mascaram o real estado para "não preocupar" o cuidador.
+  cuidador:    { label: 'Cuidador',          icon: '🤲', desc: 'Vieses que afetam o julgamento, a empatia e o equilíbrio emocional em profissões de cuidado direto.', biases: ['Negligência da Empatia','Viés de Omissão','Dissonância Cognitiva','Efeito de Contágio Social','Viés de Ponto Cego','Efeito Halo','Viés de Projeção','Viés de Cortesia','Excesso de Confiança'] },
+
+  // Efeito de Recência → Viés de Atenção Seletiva: focar na tarefa e deixar de perceber riscos ao redor — documentado em segurança ocupacional.
+  operario:    { label: 'Operário',          icon: '🔧', desc: 'Vieses que afetam a percepção de risco, a segurança no trabalho e a relação com rotina e autoridade.', biases: ['Viés de Autoridade','Viés do Status Quo','Viés de Atenção Seletiva','Viés de Atribuição Fundamental','Excesso de Confiança','Viés de Omissão','Efeito de Contágio Social','Realismo Ingênuo','Viés de Ponto Cego'] },
+
+  // Efeito Dunning-Kruger → Viés de Cortesia: clientes elogiam por educação — cozinheiro raramente recebe feedback honesto.
+  cozinheiro:  { label: 'Cozinheiro',        icon: '👨‍🍳', desc: 'Vieses que distorcem a percepção do próprio trabalho, a relação com críticas e o processo criativo culinário.', biases: ['Efeito de Mera Exposição','Efeito IKEA','Viés de Confirmação','Superioridade Ilusória','Efeito Halo','Viés de Ponto Cego','Excesso de Confiança','Viés de Cortesia','Viés de Autoatribuição'] },
+
+  // Mantido: set perfeito para o contexto de risco de trânsito e pressão por produtividade.
+  entregador:  { label: 'Entregador',        icon: '📦', desc: 'Vieses que afetam a percepção de risco no trânsito, o planejamento de rotas e a pressão por produtividade.', biases: ['Ilusão de Controle','Viés de Otimismo','Excesso de Confiança','Viés de Atribuição Hostil','Efeito de Recência','Viés do Status Quo','Viés de Disponibilidade','Negligência de Probabilidade','Viés de Curto Prazo'] },
+
+  // Mantido: set fortemente embasado em psicologia do trânsito (Evans, 1991; Svenson, 1981).
+  motorista:   { label: 'Motorista',         icon: '🚗', desc: 'Vieses que distorcem a percepção de habilidade ao volante, a avaliação de risco e o comportamento no trânsito.', biases: ['Excesso de Confiança','Ilusão de Controle','Superioridade Ilusória','Viés de Otimismo','Negligência de Probabilidade','Viés de Atribuição Hostil','Viés de Disponibilidade','Efeito de Recência','Viés de Ponto Cego'] },
+
+  // Clustering Ilusório → Efeito de Disposição: contador que aconselha sobre ativos vende ganhadores cedo e segura perdedores.
+  // Viés da Retrospectiva → Viés de Resultado: julga a qualidade da análise financeira pelo resultado, não pelo rigor do processo.
+  contador:    { label: 'Contador',          icon: '🧾', desc: 'Vieses que comprometem a análise financeira, a objetividade em auditorias e a interpretação de dados numéricos.', biases: ['Viés de Confirmação','Excesso de Confiança','Viés de Ancoragem','Efeito de Disposição','Efeito de Recência','Viés de Resultado','Insensibilidade ao Tamanho da Amostra','Realismo Ingênuo','Viés de Ponto Cego'] },
+
+  // Superioridade Ilusória → Efeito de Falsa Singularidade: modelo acredita que sua presença e beleza são genuinamente únicas.
+  // Viés de Autoatribuição → Viés de Autoconsistência: resiste a mudar imagem ou estilo mesmo quando é necessário para a carreira.
+  modelo:      { label: 'Modelo',            icon: '✨', desc: 'Vieses que afetam a autoimagem, a percepção de valor próprio e a relação com aprovação, aparência e carreira.', biases: ['Efeito Spotlight','Efeito Halo','Viés de Negatividade','Síndrome do Impostor','Efeito de Mera Exposição','Dissonância Cognitiva','Efeito de Falsa Singularidade','Viés de Autoconsistência','Efeito de Impacto'] }
+};
+
+const biases = [
+  // MEMÓRIA
+  { cat: 'memoria', name: 'Viés de Disponibilidade', desc: 'Superestimamos a probabilidade de eventos que vêm facilmente à mente, geralmente porque são recentes, vívidos ou emocionalmente marcantes.', example: '"Avião é perigoso demais" — porque acidentes aéreos ocupam manchetes. Carros matam 50× mais, mas raramente nos vêm à mente.', antidote: 'Busque dados concretos antes de avaliar risco. Pergunte: "estou pensando nisso porque é frequente ou porque é marcante?"' },
+  { cat: 'memoria', name: 'Efeito de Recência', desc: 'Lembramos melhor do que aconteceu mais recentemente, dando peso desproporcional a eventos recentes na tomada de decisão.', example: 'Um funcionário que teve um mês excelente recebe avaliação ótima, apagando 11 meses mediocres.', antidote: 'Documente eventos regularmente. Use períodos mais longos como referência antes de julgar.' },
+  { cat: 'memoria', name: 'Efeito de Primazia', desc: 'A primeira informação recebida ancora nossa memória e julgamento, permanecendo mais influente que informações posteriores.', example: 'Se o currículo começa com uma universidade prestigiosa, tudo que vem depois é lido com mais generosidade.', antidote: 'Apresente informações em ordem aleatória quando possível. Revise ideias substituindo o que veio primeiro.' },
+  { cat: 'memoria', name: 'Viés da Retrospectiva', desc: 'Após saber o resultado de um evento, acreditamos que "já sabíamos" que seria assim — o chamado efeito "eu sabia desde o início".', example: 'Depois de uma crise financeira: "Era óbvio que ia acontecer." Mas ninguém previu com precisão antes.', antidote: 'Escreva previsões antes dos eventos. Compare com o que você realmente dizia antes, não com o que acha que dizia.' },
+  { cat: 'memoria', name: 'Viés da Consistência', desc: 'Tendemos a lembrar de nossas opiniões e atitudes passadas como mais parecidas com as atuais do que realmente eram.', example: 'Alguém que mudou de posição política tende a achar que "sempre pensou assim, mas de forma menos clara".', antidote: 'Mantenha um diário de opiniões. Abrace a ideia de que mudar de ideia é sinal de crescimento, não incoerência.' },
+  { cat: 'memoria', name: 'Efeito de Enquadramento na Memória', desc: 'A forma como uma experiência termina (e seu pico emocional) determina como toda ela é lembrada, independente da duração.', example: 'Uma viagem incrível com um último dia horrível é lembrada negativamente. O "pico e fim" dominam tudo.', antidote: 'Projete encerramentos conscientes para experiências importantes. Avalie memórias perguntando: "a média foi boa?"' },
+  { cat: 'memoria', name: 'Efeito de Mera Exposição', desc: 'Quanto mais somos expostos a algo, mais tendemos a gostar — independente de qualquer qualidade intrínseca.', example: 'Uma música irritante que toca no rádio começa a parecer "boa" depois de ouvi-la 20 vezes. Marcas familiares parecem mais confiáveis só por serem conhecidas.', antidote: 'Pergunte: "eu gostaria disso se fosse a primeira vez que encontrasse?" Separe familiaridade de qualidade real.' },
+  { cat: 'memoria', name: 'Confabulação', desc: 'Quando há lacunas na memória, o cérebro as preenche automaticamente com invenções plausíveis — sem perceber que está inventando.', example: 'Testemunhas oculares frequentemente "lembram" detalhes que nunca viram, como a cor de uma roupa ou o rosto de alguém — e juram que é verdade.', antidote: 'Trate memórias detalhadas de eventos distantes com ceticismo. Prefira registros escritos e fotos a recordações vívidas.' },
+  { cat: 'memoria', name: 'Efeito de Desinformação', desc: 'Informações recebidas após um evento podem alterar e corromper nossa memória original do que aconteceu.', example: 'Depois de um acidente, testemunhas que ouviram "o carro estava voando" lembram a velocidade como muito maior do que realmente era.', antidote: 'Documente eventos importantes logo após acontecerem. Desconfie de memórias que só se "clarificaram" após conversar com outras pessoas.' },
+  { cat: 'memoria', name: 'Efeito de Geração', desc: 'Lembramos muito melhor das informações que nós mesmos geramos do que das que apenas lemos ou ouvimos passivamente.', example: 'Estudantes que reescrevem conteúdo com suas próprias palavras retêm muito mais do que os que apenas releram o texto.', antidote: 'Prefira aprendizado ativo: escreva resumos, explique em voz alta, crie exemplos próprios em vez de reler o material.' },
+  { cat: 'memoria', name: 'Viés de Afeto na Memória', desc: 'Com o tempo, tendemos a lembrar experiências passadas como mais positivas do que realmente foram — especialmente as difíceis.', example: '"A faculdade foi a melhor época da minha vida!" — mas na época havia estresse, insônia, dificuldades financeiras e solidão.', antidote: 'Consulte registros da época (diários, fotos, mensagens antigas) para calibrar a memória com a realidade de então.' },
+  { cat: 'memoria', name: 'Efeito Bizarro', desc: 'Informações incomuns, absurdas ou inesperadas são lembradas com muito mais facilidade do que informações comuns e previsíveis.', example: 'Lembramos por anos de um tutor que ensinou com um exemplo ridículo, enquanto esquecemos explicações sérias da mesma semana.', antidote: 'Use isso a seu favor: ao aprender, crie associações absurdas e inusitadas. Informações comuns importantes precisam de esforço extra para fixar.' },
+  { cat: 'memoria', name: 'Efeito Zeigarnik', desc: 'Tarefas e situações incompletas persistem na memória com muito mais força do que as já concluídas — o cérebro mantém um "loop aberto" até resolver o pendente.', example: 'Garçons lembram perfeitamente de pedidos em aberto mas esquecem quase imediatamente os já entregues. Séries com cliffhangers exploram exatamente isso.', antidote: 'Use o efeito a seu favor: comece tarefas difíceis para criar um loop mental que mantém seu cérebro trabalhando. Para tarefas concluídas, documente para liberar espaço cognitivo.' },
+  { cat: 'memoria', name: 'Efeito de Espaçamento', desc: 'Aprendemos e retemos informações muito melhor quando o estudo é distribuído ao longo do tempo do que concentrado em uma única sessão intensa.', example: 'Estudar 30 minutos por dia durante 7 dias produz retenção dramaticamente maior do que 3,5 horas em um único dia antes da prova.', antidote: 'Substitua maratonas de estudo por sessões curtas e repetidas. Use flashcards com sistema de repetição espaçada (Anki, por exemplo).' },
+  { cat: 'memoria', name: 'Viés de Fonte', desc: 'Lembramos de uma informação mas esquecemos — ou confundimos — de onde ela veio, levando a atribuições erradas e à propagação de desinformação.', example: 'Você "lembra" de um fato e o cita com confiança, mas não consegue dizer de onde veio — pode ser de uma notícia falsa que leu meses atrás.', antidote: 'Ao registrar informações importantes, sempre anote a fonte junto. Antes de citar algo, pergunte: "onde aprendi isso e qual é a credibilidade dessa origem?"' },
+  { cat: 'memoria', name: 'Efeito de Priming', desc: 'A exposição prévia a um estímulo — palavra, imagem ou ideia — influencia subconscientemente nossas percepções e respostas subsequentes, sem que percebamos.', example: 'Pessoas expostas à palavra "velho" antes de uma tarefa caminham mais devagar. Ver preços altos antes de negociar faz você aceitar valores mais altos como razoáveis.', antidote: 'Antes de decisões importantes, questione o contexto imediato: "o que eu vi, ouvi ou li recentemente pode estar influenciando esse julgamento?"' },
+
+  // SOCIAL
+  { cat: 'social', name: 'Viés de Confirmação', desc: 'Buscamos, interpretamos e lembramos informações de forma a confirmar nossas crenças preexistentes, ignorando o que as contradiz.', example: 'Quem acredita que vacinas são perigosas só compartilha estudos que confirmam isso, ignorando centenas que contradizem.', antidote: 'Pratique o "steelmanning": construa o melhor argumento possível para a posição oposta à sua.' },
+  { cat: 'social', name: 'Efeito Halo', desc: 'Uma característica positiva (ou negativa) faz com que julguemos todos os outros atributos de uma pessoa de forma similar.', example: 'Pessoas atraentes são julgadas como mais inteligentes, mais honestas e mais competentes, sem evidência alguma.', antidote: 'Avalie atributos separadamente. Pergunte: "o que eu saberia sobre X se ele/ela fosse fisicamente diferente?"' },
+  { cat: 'social', name: 'Efeito de Contágio Social', desc: 'Adotamos comportamentos, emoções e crenças de pessoas ao nosso redor de forma muitas vezes inconsciente.', example: 'Numa reunião, um comentário pessimista de um líder pode derrubar o entusiasmo de toda a equipe em minutos.', antidote: 'Observe seu estado emocional após interações. Cuide do "ambiente social" em que você passa mais tempo.' },
+  { cat: 'social', name: 'Viés de Atribuição Fundamental', desc: 'Superestimamos fatores de personalidade e subestimamos fatores situacionais para explicar o comportamento alheio — e fazemos o oposto para nós.', example: '"Ele chegou atrasado porque é irresponsável." Mas se fui eu, foi por causa do trânsito.', antidote: 'Antes de julgar alguém, pergunte: "que situação explicaria esse comportamento sem falar de caráter?"' },
+  { cat: 'social', name: 'Pensamento de Grupo (Groupthink)', desc: 'Em grupos coesos, o desejo de harmonia suprime o pensamento crítico, levando a decisões ruins que ninguém individualmente aprovaria.', example: 'A NASA aprovou o lançamento do Challenger mesmo com engenheiros contrários — ninguém queria "ser o problema".', antidote: 'Designe um "advogado do diabo" oficial nas decisões importantes. Solicite opiniões individuais antes da discussão em grupo.' },
+  { cat: 'social', name: 'Viés de Autoridade', desc: 'Damos peso excessivo às opiniões de figuras de autoridade, mesmo quando estão além de seu campo de especialização.', example: 'Um médico famoso defende uma dieta radical — milhares seguem sem questionar, embora a evidência seja fraca.', antidote: 'Distingua autoridade legítima (expertise no assunto) de autoridade por status. Avalie o argumento, não o título.' },
+  { cat: 'social', name: 'Efeito Manada', desc: 'Adotamos crenças ou comportamentos porque muitas outras pessoas o fazem — o "todo mundo está fazendo" como prova de validade.', example: 'Criptomoedas em alta levam pessoas sem qualquer conhecimento a investir porque "todo mundo está ganhando".', antidote: 'Pergunte: "por que eu acredito nisso? Conseguiria justificar se fosse a única pessoa a acreditar?"' },
+  { cat: 'social', name: 'Viés de Similaridade', desc: 'Favorecemos, contratamos e confiamos mais em pessoas que se parecem conosco — em aparência, valores, sotaque ou origem.', example: 'Recrutadores tendem a avaliar candidatos com histórico escolar e hobbies semelhantes aos seus como "mais adequados para a cultura".', antidote: 'Crie critérios objetivos antes de avaliar. Pergunte: "eu favoreceria essa pessoa se ela fosse diferente de mim em tudo exceto no desempenho?"' },
+  { cat: 'social', name: 'Efeito de Falso Consenso', desc: 'Superestimamos o quanto as outras pessoas compartilham nossas opiniões, hábitos e crenças — achamos que somos mais "normais" do que somos.', example: '"Todo mundo deixa o prato sujo na pia às vezes, não é?" — mas a maioria das pessoas ao redor limpa imediatamente.', antidote: 'Pesquise ativamente o que pessoas reais pensam antes de assumir que concordam. Surpresas são dados valiosos.' },
+  { cat: 'social', name: 'Viés de Atribuição Hostil', desc: 'Interpretamos ações ambíguas de outras pessoas como intencionalmente hostis, mesmo quando não há evidência de má intenção.', example: 'Um colega que não respondeu seu e-mail "claramente está te ignorando de propósito" — mas talvez simplesmente não viu.', antidote: 'Antes de concluir má intenção, liste três explicações neutras para o comportamento. Confirme com a pessoa antes de agir.' },
+  { cat: 'social', name: 'Efeito Ator-Observador', desc: 'Explicamos nosso próprio comportamento por fatores externos, mas o comportamento alheio por fatores internos de caráter.', example: '"Cheguei atrasado por causa do trânsito" (eu) vs "Ela chegou atrasada porque é irresponsável" (outra pessoa).', antidote: 'Aplique a mesma generosidade contextual que você se dá aos outros. Pergunte: "qual circunstância poderia explicar isso sem falar de caráter?"' },
+  { cat: 'social', name: 'Viés de Endogrupo', desc: 'Favorecemos automaticamente membros do nosso próprio grupo — time, empresa, religião, nacionalidade — mesmo sem evidência de mérito.', example: 'Gestores tendem a avaliar o trabalho de subordinados do mesmo grupo social como de maior qualidade, mesmo em avaliações cegas.', antidote: 'Crie processos de avaliação cegos quando possível. Questione: "eu estaria tomando essa decisão se fosse alguém de fora do meu grupo?"' },
+  { cat: 'social', name: 'Efeito de Contato', desc: 'A exposição positiva e repetida a membros de grupos diferentes do nosso reduz preconceitos e aumenta empatia — o inverso também funciona.', example: 'Pessoas que cresceram em bairros diversos têm sistematicamente menos preconceito que as criadas em ambientes homogêneos.', antidote: 'Busque intencionalmente conviver com pessoas de grupos diferentes. A teoria sem o contato real raramente muda atitudes profundas.' },
+  { cat: 'social', name: 'Viés de Gênero Implícito', desc: 'Associamos automaticamente gêneros a papéis, competências e comportamentos — mesmo pessoas que conscientemente rejeitam estereótipos.', example: 'O mesmo currículo com nome masculino recebe mais chamadas para entrevistas em tecnologia e finanças do que com nome feminino.', antidote: 'Use processos de avaliação com nomes removidos. Teste suas associações no IAT da Harvard (Implicit Association Test).' },
+  { cat: 'social', name: 'Efeito de Reatância', desc: 'Quando sentimos que nossa liberdade ou autonomia está sendo ameaçada, resistimos — mesmo que a opção imposta fosse a que teríamos escolhido.', example: '"Você tem que votar em X." — mesmo simpatizantes de X sentem resistência quando a escolha vira imposição.', antidote: 'Ao tentar influenciar alguém, ofereça escolhas em vez de ordens. Preserve a sensação de autonomia da outra pessoa.' },
+  { cat: 'social', name: 'Negligência da Empatia', desc: 'Quando não estamos sofrendo, subestimamos gravemente o quanto as pessoas em sofrimento sentem dor — e vice-versa.', example: 'Médicos treinados subestimam sistematicamente a dor dos pacientes. Pessoas saciadas subestimam o quanto a fome dói.', antidote: 'Não confie na sua intuição sobre o sofrimento alheio. Pergunte diretamente. Leia relatos em primeira pessoa de quem passou pela experiência.' },
+  { cat: 'social', name: 'Homogeneidade do Exogrupo', desc: 'Percebemos membros de outros grupos como muito parecidos entre si ("todos são iguais"), enquanto reconhecemos toda a diversidade do nosso próprio grupo.', example: '"Os políticos são todos iguais." "Todos os jovens de hoje são assim." Dentro do próprio grupo, vemos indivíduos únicos; fora, vemos massa.', antidote: 'Ao generalizar sobre qualquer grupo externo, force-se a identificar pelo menos três formas significativas pelas quais seus membros diferem entre si.' },
+  { cat: 'social', name: 'Efeito de Escassez', desc: 'Atribuímos mais valor, desejo e urgência a coisas que parecem raras, limitadas ou em risco de acabar — independente da qualidade real.', example: '"Últimas 3 unidades!" — a percepção de escassez aumenta o desejo imediatamente, mesmo em produtos que não eram atraentes antes.', antidote: 'Sempre que sentir urgência por escassez, pause e pergunte: "eu quereria isso se houvesse estoque ilimitado? A escassez mudou a qualidade?"' },
+  { cat: 'social', name: 'Viés de Cortesia', desc: 'Em pesquisas e conversas, respondemos o que achamos que o interlocutor quer ouvir em vez do que realmente pensamos — distorcemos para parecer mais agradáveis.', example: '"Você gostou da apresentação?" — a maioria responde "sim, foi ótima!" mesmo achando mediana, para não magoar quem perguntou.', antidote: 'Para feedback honesto, use formulários anônimos. Como entrevistador, enquadre perguntas de forma que a crítica pareça esperada e bem-vinda.' },
+  { cat: 'social', name: 'Efeito de Verdade Ilusória', desc: 'Quanto mais vezes ouvimos uma afirmação, mais a percebemos como verdadeira — a familiaridade cria uma sensação enganosa de credibilidade.', example: 'Propagandas políticas repetem slogans simples dezenas de vezes. Fake news compartilhadas milhares de vezes parecem mais críveis que fatos pouco divulgados.', antidote: 'Familiaridade não é evidência. Sempre que algo "parece verdade", pergunte: "quantas vezes já ouvi isso e de que fontes vieram essas repetições?"' },
+  { cat: 'social', name: 'Viés de Terceira Pessoa', desc: 'Acreditamos que persuasão, propaganda e mídia afetam muito mais os outros do que a nós mesmos — nos vemos como imunes aos mesmos efeitos que reconhecemos nos demais.', example: '"Publicidade não me afeta, sei filtrar." — mas dados de comportamento de compra mostram que afeta a todos de forma similar, inclusive quem acredita ser imune.', antidote: 'Assuma que você é tão suscetível quanto qualquer pessoa. A crença de imunidade é exatamente o que torna o efeito mais poderoso em você.' },
+
+  // DECISÃO
+  { cat: 'decisao', name: 'Viés de Ancoragem', desc: 'A primeira informação numérica que recebemos (a âncora) distorce desproporcionalmente todas as estimativas subsequentes.', example: 'Um produto marcado de R$500 para R$199 parece barato. O mesmo produto em R$199 sem o preço anterior parece caro.', antidote: 'Gere seu próprio número antes de ver qualquer âncora. Pergunte: "qual seria minha estimativa se eu nunca tivesse visto esse número?"' },
+  { cat: 'decisao', name: 'Aversão à Perda', desc: 'A dor de perder algo é psicologicamente 2× mais intensa que o prazer de ganhar algo equivalente.', example: 'Investidores seguram ações em queda por meses esperando "recuperar o que perderam", acumulando perdas maiores.', antidote: 'Reformule perdas como custos de aprendizado. Pergunte: "se eu não tivesse esse ativo hoje, compraria pelo preço atual?"' },
+  { cat: 'decisao', name: 'Falácia do Custo Irrecuperável', desc: 'Continuamos investindo em algo falho porque já investimos muito — tempo, dinheiro, esforço — mesmo quando parar é claramente melhor.', example: '"Já assisti 40 episódios de uma série chata, não posso parar agora." O esforço passado não justifica o futuro.', antidote: 'Ignore o que já foi gasto. Pergunte apenas: "dado onde estou agora, vale continuar?"' },
+  { cat: 'decisao', name: 'Excesso de Confiança', desc: 'Superestimamos sistematicamente a precisão do nosso conhecimento, nossas habilidades e a probabilidade de resultados favoráveis.', example: '93% dos motoristas se consideram acima da média em habilidade ao volante. 80% dos empreendedores acreditam que seu negócio vai prosperar.', antidote: 'Faça previsões explícitas com percentuais de confiança. Revise histórico. Use intervalos de incerteza amplos.' },
+  { cat: 'decisao', name: 'Viés do Status Quo', desc: 'Preferimos manter o estado atual das coisas mesmo quando mudanças representariam ganhos objetivos. Inércia é confortável.', example: 'A maioria das pessoas mantém o plano de saúde padrão do empregador sem comparar, mesmo havendo opções melhores.', antidote: 'Defina explicitamente o custo de não mudar. Pergunte: "se eu estivesse começando do zero hoje, escolheria isso?"' },
+  { cat: 'decisao', name: 'Desconto Hiperbólico', desc: 'Supervalorizamos recompensas imediatas em relação a recompensas futuras de forma desproporcional ao tempo envolvido.', example: '"Prefiro R$100 agora a R$150 em um mês" — mas escolheríamos R$150 se ambos fossem no futuro distante.', antidote: 'Automatize decisões de longo prazo (aposentadoria, saúde) para retirar a impulsividade da equação.' },
+  { cat: 'decisao', name: 'Efeito de Dotação', desc: 'Atribuímos mais valor a algo simplesmente por ser nosso. A propriedade distorce o julgamento de valor objetivo.', example: 'Pessoas colocam preços muito mais altos para vender objetos próprios do que pagariam para comprá-los.', antidote: 'Pergunte: "quanto eu pagaria por isso se não fosse meu?" Considere desvincular identidade de posses.' },
+  { cat: 'decisao', name: 'Viés de Planejamento', desc: 'Subestimamos sistematicamente o tempo, custo e dificuldade para completar projetos — especialmente os próprios.', example: 'O Ópera de Sydney foi projetado para 4 anos e R$7 milhões. Levou 14 anos e custou 15× mais.', antidote: 'Use "outside view": pesquise projetos similares e use a média deles como estimativa. Multiplique seu prazo por 1.5–2×.' },
+  { cat: 'decisao', name: 'Viés de Omissão', desc: 'Julgamos danos causados por ação como moralmente piores que danos equivalentes causados por inação — mesmo quando o resultado final é idêntico.', example: 'Um médico que prescreve um remédio com 1% de risco é julgado mais severamente do que um que não prescreve um tratamento que salvaria 90% dos casos.', antidote: 'Avalie resultados, não ações vs. omissões. Pergunte: "o dano final é o mesmo? Por que estou julgando diferente?"' },
+  { cat: 'decisao', name: 'Negligência da Taxa Base', desc: 'Ignoramos probabilidades gerais e estatísticas ao avaliar casos específicos, especialmente quando há uma narrativa presente.', example: '"Meu vizinho ganhou na loteria duas vezes — talvez valha a pena comprar mais bilhetes." As chances continuam astronômicas.', antidote: 'Antes de avaliar qualquer caso específico, pergunte: "qual é a taxa base? Qual a probabilidade geral desse fenômeno?"' },
+  { cat: 'decisao', name: 'Ilusão de Controle', desc: 'Acreditamos ter influência sobre eventos determinados pelo acaso — o que nos leva a comportamentos supersticiosos e riscos mal calculados.', example: 'Jogadores de dados jogam mais forte para números altos e mais suave para números baixos, como se a força afetasse o resultado.', antidote: 'Identifique o que é genuinamente controlável vs. aleatório. Não confunda esforço despendido com influência real sobre o resultado.' },
+  { cat: 'decisao', name: 'Efeito de Decoy', desc: 'A presença de uma terceira opção inferior (isca) muda nossa escolha entre duas opções originais — sem adicionar valor real.', example: 'Uma assinatura: digital por R$50, impressa por R$120, ou digital+impressa por R$125. A opção do meio existe só para fazer a terceira parecer vantajosa.', antidote: 'Avalie cada opção independentemente. Pergunte: "eu escolheria isso se as outras opções não existissem?"' },
+  { cat: 'decisao', name: 'Aversão à Ambiguidade', desc: 'Preferimos riscos conhecidos a incertezas desconhecidas — mesmo quando a incerteza poderia ser mais vantajosa.', example: '"Prefiro o emprego certo com salário X do que o empreendimento com potencial de 5X mas resultado incerto."', antidote: 'Separe aversão à ambiguidade de avaliação real de riscos. Calcule os cenários possíveis em vez de evitar a incerteza por princípio.' },
+  { cat: 'decisao', name: 'Viés de Zero-Risco', desc: 'Preferimos eliminar completamente um risco pequeno a reduzir substancialmente um risco muito maior — mesmo que o segundo salvasse mais vidas.', example: 'Políticas públicas frequentemente eliminam um perigo menor e visível em vez de reduzir em 90% um perigo maior mas difuso.', antidote: 'Compare riscos em termos de impacto total esperado. Pergunte: "qual ação evita mais dano no total?"' },
+  { cat: 'decisao', name: 'Falácia do Apostador', desc: 'Acreditamos que eventos aleatórios passados influenciam probabilidades futuras independentes — "já deu cara 5 vezes, então coroa está na hora".', example: 'Após 10 resultados vermelhos na roleta, apostadores convencem-se de que "o preto está na hora" — mas a roda não tem memória.', antidote: 'Lembre: eventos independentes não têm memória. A probabilidade de cada lançamento é sempre a mesma, independente do histórico.' },
+  { cat: 'decisao', name: 'Negligência do Escopo', desc: 'Nossa preocupação e disposição para agir não escala proporcionalmente à magnitude do problema — 2.000 mortes não nos move o dobro de 1.000.', example: 'Doações para salvar "uma criança identificada" superam em muito doações para salvar "8 crianças estatísticas".', antidote: 'Force-se a pensar em escala. Pergunte: "se eu me importo com X, quanto mais devo me importar com 100X?" Use números para ancorar decisões.' },
+  { cat: 'decisao', name: 'Efeito de Pseudo-Certeza', desc: 'Valorizamos resultados apresentados como certos desproporcionalmente — mesmo quando as probabilidades reais são as mesmas de uma aposta equivalente.', example: '"Garantia de 100% de devolução" parece muito melhor que "97% de chance de devolução" — mesmo que a diferença prática seja insignificante.', antidote: 'Calcule o valor esperado real. "100% de garantia" em um produto ruim pode ser pior que "80% de chance" em um produto excelente.' },
+  { cat: 'decisao', name: 'Efeito IKEA', desc: 'Atribuímos valor desproporcionalmente maior a coisas que ajudamos a criar — independente da qualidade objetiva do resultado.', example: 'Pessoas pagam mais por móveis que montaram elas mesmas do que por idênticos pré-montados. Gestores adoram suas próprias ideias mesmo quando são medianas.', antidote: 'Peça avaliações honestas de pessoas de fora antes de decidir. Pergunte: "se outra pessoa tivesse feito isso, como eu avaliaria?"' },
+  { cat: 'decisao', name: 'Viés de Curto Prazo', desc: 'Tomamos decisões que maximizam o presente em detrimento do futuro — nossa impaciência faz subestimar sistematicamente o valor de consequências distantes.', example: 'Comemos o bolo agora sabendo que arrependimento é certo. Deixamos a aposentadoria para depois mesmo sabendo que cada ano perdido custa muito.', antidote: 'Automatize decisões de longo prazo para tirar da equação o eu impulsivo do presente. Torne o futuro mais concreto e visualizável.' },
+  { cat: 'decisao', name: 'Viés de Resultado', desc: 'Julgamos a qualidade de uma decisão pelo seu resultado final, não pela qualidade do processo que a gerou — o que distorce aprendizado e responsabilização.', example: 'Um cirurgião que operou corretamente mas o paciente morreu por fator imprevisível é punido. Outro que operou errado mas o paciente sobreviveu por sorte é elogiado.', antidote: 'Avalie decisões pelo processo: "dado o que eu sabia no momento, foi a melhor decisão possível?" Resultado é uma mistura de decisão e sorte.' },
+  { cat: 'decisao', name: 'Paradoxo da Escolha', desc: 'Quanto mais opções disponíveis, mais difícil é decidir, maior é o arrependimento antecipado e menor é a satisfação com a escolha feita.', example: 'Uma loja com 6 sabores de geleia vende mais do que uma com 24. Plataformas de streaming com milhares de títulos frequentemente resultam em "não sei o que assistir".', antidote: 'Reduza ativamente o número de opções que considera. Defina critérios eliminatórios antes de ver as opções. "Bom o suficiente" supera "perfeito" em satisfação.' },
+  { cat: 'decisao', name: 'Efeito de Disposição', desc: 'Tendemos a vender investimentos lucrativos cedo demais para "garantir o ganho" e a segurar os perdedores por tempo demais esperando recuperação.', example: 'Investidores vendem ações que subiram 10% rapidamente, mas seguram por meses ações que caíram 30%, esperando "voltar ao preço de compra".', antidote: 'Ignore o preço de compra — ele não existe mais. Pergunte apenas: "dado o cenário atual, essa é a melhor alocação para esse dinheiro agora?"' },
+  { cat: 'decisao', name: 'Efeito de Contraste', desc: 'Avaliamos opções em relação ao contexto imediato em vez de seus valores absolutos — o mesmo objeto parece diferente dependendo do que está ao seu lado.', example: 'Um salário de R$8.000 parece ótimo se o anterior era R$5.000, mas frustrante se colegas ganham R$12.000. O número não mudou; o contraste sim.', antidote: 'Avalie opções em termos absolutos antes de compará-las. Pergunte: "esse valor seria bom ou ruim se eu não soubesse de nenhuma alternativa?"' },
+  { cat: 'decisao', name: 'Viés de Omissão de Informação', desc: 'Fazemos perguntas e avaliações apenas com base no que está presente e visível, nunca questionando o que foi omitido ou deixado de fora.', example: 'Um relatório de desempenho que lista apenas sucessos parece excelente — mas ninguém pergunta "que projetos fracassaram e foram excluídos desse relatório?"', antidote: 'Em toda avaliação, pergunte ativamente: "o que não está sendo mostrado aqui? Quais dados faltam? Qual seria o argumento contrário?"' },
+  { cat: 'decisao', name: 'Viés de Comprometimento', desc: 'Após nos comprometer publicamente com uma posição ou decisão, resistimos a mudá-la mesmo diante de evidências contrárias — a consistência vira prisão.', example: 'Um CEO que apostou publicamente em uma estratégia continua nela por meses mesmo com resultados ruins, pois mudar significaria admitir erro publicamente.', antidote: 'Trate compromissos como hipóteses, não identidades. "Eu estava errado" é sinal de inteligência, não fraqueza. Separe a decisão do ego.' },
+
+  // INFORMAÇÃO
+  { cat: 'info', name: 'Viés de Atenção Seletiva', desc: 'Focamos em uma coisa e deixamos de perceber informações óbvias ao redor. A atenção é um recurso escasso que dirige a percepção.', example: 'O experimento do gorila invisível: pessoas contando passes de basquete deixam de ver um gorila caminhando na tela.', antidote: 'Crie checklists para processos importantes. Peça a outras pessoas que revisem o que você trabalhou.' },
+  { cat: 'info', name: 'Ilusão de Profundidade Explicativa', desc: 'Acreditamos entender como as coisas funcionam com muito mais profundidade do que realmente entendemos.', example: '"Entendo como um micro-ondas funciona." Mas quando pedido para explicar em detalhes, quase ninguém consegue além do básico.', antidote: 'Tente explicar o conceito do zero sem consultar nenhuma fonte. Onde você travar = onde está o limite real do seu entendimento.' },
+  { cat: 'info', name: 'Efeito Dunning-Kruger', desc: 'Iniciantes superestimam sua competência por falta de metacognição. Especialistas a subestimam por saber o quanto ignoram.', example: 'Alguém com 2 semanas de investimento acha que encontrou estratégias que gestores com 20 anos erram. O especialista duvida de si.', antidote: 'Busque feedback externo regularmente. Mapeie explicitamente o que você não sabe sobre um tema.' },
+  { cat: 'info', name: 'Viés de Proporção', desc: 'Assumimos que causas grandes têm efeitos grandes. Mas fenômenos imensos frequentemente têm causas pequenas e vice-versa.', example: 'A pandemia de Covid foi iniciada por um vírus microscópico. Grandes campanhas de marketing falham por detalhes mínimos.', antidote: 'Resista à proporção intuitiva. Pergunte: "qual o menor mecanismo que poderia explicar esse grande efeito?"' },
+  { cat: 'info', name: 'Efeito Barnum-Forer', desc: 'Aceitamos descrições vagas de personalidade como precisamente nossas, quando na verdade se aplicam a quase todos.', example: '"Você tem necessidade de aprovação mas também valoriza sua independência." Soa pessoal, mas descreve 90% das pessoas.', antidote: 'Pergunte: "essa descrição se aplicaria a meu colega, meu pai, meu amigo?" Se sim, não é específica sobre você.' },
+  { cat: 'info', name: 'Viés de Narrativa', desc: 'Preferimos explicações em forma de história a dados estatísticos, mesmo quando os dados são mais confiáveis e relevantes.', example: 'Um caso dramático de fraude vacinal supera décadas de dados epidemiológicos na cabeça das pessoas.', antidote: 'Desconfie de histórias muito convincentes. Pergunte: "quais são os números? A estatística apoia essa narrativa?"' },
+  { cat: 'info', name: 'Viés de Negatividade', desc: 'Eventos negativos têm peso psicológico muito maior que eventos positivos equivalentes — o ruim supera o bom em impacto emocional.', example: 'Uma crítica num feedback de 9 elogios e 1 crítica domina toda a lembrança da conversa. Notícias ruins vendem mais que boas por design.', antidote: 'Calibre ativamente o peso que você dá a eventos negativos. Pergunte: "esse evento negativo é realmente mais importante que os positivos, ou só parece?"' },
+  { cat: 'info', name: 'Efeito de Enquadramento', desc: 'A mesma informação leva a decisões opostas dependendo de como é apresentada — o mesmo fato pode ser "90% de sobrevivência" ou "10% de mortalidade".', example: 'Cirurgias com "90% de sucesso" têm mais aceitação que as com "10% de mortalidade" — embora sejam exatamente a mesma coisa.', antidote: 'Reformule ativamente qualquer informação importante. Se veio como ganho, releia como perda. Veja se sua decisão muda.' },
+  { cat: 'info', name: 'Viés de Fluência', desc: 'Julgamos ideias, pessoas e produtos apresentados de forma clara e polida como mais verdadeiros e competentes — independente do conteúdo real.', example: 'Um argumento falso bem escrito e bem formatado parece mais convincente que um argumento verdadeiro mal apresentado.', antidote: 'Separe a qualidade da embalagem do conteúdo real. Pergunte: "se isso fosse apresentado de forma feia, o argumento ainda se sustenta?"' },
+  { cat: 'info', name: 'Clustering Ilusório', desc: 'Enxergamos padrões significativos em dados puramente aleatórios — nosso cérebro é uma máquina detectora de padrões que não sabe quando desligar.', example: 'Ver três dias chuvosos seguidos e concluir que "vai ser um mês horrível". Ver uma ação subir 3 dias e achar que encontrou um padrão de mercado.', antidote: 'Pergunte: "qual seria o tamanho mínimo de amostra para esse padrão ser estatisticamente significativo?" Use testes de significância antes de concluir.' },
+  { cat: 'info', name: 'Negligência de Probabilidade', desc: 'Em decisões emocionalmente carregadas, ignoramos completamente as probabilidades reais — o medo ou a esperança domina o cálculo racional.', example: '"Seis pessoas morreram de dengue na cidade." — pânico generalizado, mesmo com probabilidade ínfima para qualquer indivíduo.', antidote: 'Force-se a calcular probabilidades absolutas, não apenas relativas. "X% de chance" é muito mais informativo que "aconteceu com pessoas reais".' },
+  { cat: 'info', name: 'Efeito de Representatividade', desc: 'Julgamos probabilidades pela semelhança com um estereótipo ou protótipo, ignorando probabilidades matemáticas reais.', example: '"Linda é feminista e estudiosa — é mais provável que seja caixa de banco, ou caixa de banco feminista?" A maioria escolhe a segunda, que é matematicamente menos provável.', antidote: 'Ao avaliar probabilidades, comece pela taxa base matemática. A semelhança com um estereótipo não aumenta probabilidade.' },
+  { cat: 'info', name: 'Insensibilidade ao Tamanho da Amostra', desc: 'Tratamos amostras pequenas como se fossem representativas de populações maiores — generalizamos rápido demais.', example: '"As 3 pessoas que conheço que fumaram a vida toda e viveram até os 90 provam que cigarro não é tão ruim." Três pessoas não são uma amostra.', antidote: 'Pergunte sempre: "quantas observações são essa amostra? É grande o suficiente para essa conclusão?" Desconfie de padrões em amostras pequenas.' },
+  { cat: 'info', name: 'Viés da Conjunção', desc: 'Julgamos a probabilidade de dois eventos juntos como maior que a probabilidade de um deles isolado — o que é matematicamente impossível.', example: '"Qual é mais provável: que o Brasil tenha uma crise, ou que tenha uma crise E eleições antecipadas?" A primeira sempre é mais provável — mas a segunda parece mais convincente.', antidote: 'Lembre: P(A e B) ≤ P(A). Quanto mais detalhada a narrativa, menos provável ela é matematicamente.' },
+  { cat: 'info', name: 'Efeito Horn', desc: 'O inverso do Efeito Halo: uma característica negativa contamina toda a avaliação de uma pessoa, produto ou ideia.', example: 'Um candidato excelente que cometeu um erro menor no passado é descartado — a má impressão ofusca todas as qualidades objetivas.', antidote: 'Avalie atributos independentemente. Pergunte: "se eu não soubesse desse ponto negativo, como avaliaria os outros aspectos?"' },
+  { cat: 'info', name: 'Viés de Proeminência', desc: 'Prestamos atenção desproporcional ao que é saliente, visualmente destacado ou emocionalmente intenso, ignorando informações igualmente importantes mas menos chamativas.', example: 'Notícias sobre crimes violentos recebem manchetes; estatísticas de saúde pública salvando milhares não aparecem. O que grita domina o que sussurra.', antidote: 'Construa sistemas para revisar informações importantes sistematicamente, não apenas as que chamaram atenção. Checklist supera intuição aqui.' },
+  { cat: 'info', name: 'Viés de Automação', desc: 'Confiamos excessivamente em sistemas automatizados, algoritmos e ferramentas digitais — deixamos de questionar suas saídas mesmo quando são claramente problemáticas.', example: 'Pilotos de avião ignoraram alarmes manuais porque o sistema automatizado indicava tudo bem. GPS levou motoristas para rios porque "o sistema disse".', antidote: 'Trate outputs de sistemas automáticos como sugestões, não verdades. Mantenha habilidades manuais básicas e questione resultados que parecem estranhos.' },
+  { cat: 'info', name: 'Viés de Ancoragem Temporal', desc: 'Superestimamos a velocidade e magnitude de mudanças recentes, acreditando que o ritmo atual de transformação é excepcional e sem precedentes históricos.', example: '"A IA vai mudar tudo em 2 anos." "As redes sociais destruíram a sociedade em uma década." Cada geração acha que vive a mudança mais radical da história.', antidote: 'Pesquise como gerações anteriores descreveram suas próprias épocas de mudança. O ritmo atual pode ser menos excepcional do que parece.' },
+  { cat: 'info', name: 'Efeito de Profecia Autocumprida', desc: 'Nossas expectativas sobre um evento influenciam nosso comportamento de formas que tornam o evento esperado mais provável de ocorrer — criamos a realidade que antecipamos.', example: '"Esse candidato nunca vai ser contratado." — o recrutador faz uma entrevista fria, o candidato sente o desinteresse, performa mal e confirma a previsão.', antidote: 'Monitore como suas expectativas sobre pessoas e situações moldam seu comportamento com elas. Trate a previsão como hipótese, não fato.' },
+  { cat: 'info', name: 'Viés de Verificação Seletiva', desc: 'Checamos a veracidade de afirmações que contradizem nossas crenças com muito mais rigor do que as que as confirmam — aplicamos ceticismo de forma seletiva.', example: 'Uma notícia que confirma nossa visão política é compartilhada imediatamente. Uma que contradiz é investigada, checada e provavelmente descartada como "fake".', antidote: 'Aplique o mesmo nível de ceticismo a informações que confirmam E contradizem suas crenças. Pergunte: "como eu verificaria isso se quisesse que fosse falso?"' },
+  { cat: 'info', name: 'Efeito de Contexto', desc: 'O ambiente físico, emocional e social em que recebemos uma informação afeta profundamente como a interpretamos, avaliamos e lembramos — o mesmo dado muda de significado conforme o contexto.', example: 'Uma crítica recebida num dia ruim parece devastadora; a mesma crítica num dia de sucesso parece construtiva. O conteúdo é idêntico; o contexto muda tudo.', antidote: 'Para decisões importantes, mude deliberadamente o contexto: durma, mude de ambiente, releia no dia seguinte. Separe o dado do momento emocional.' },
+
+  // EU & IDENTIDADE
+  { cat: 'self', name: 'Viés de Ponto Cego', desc: 'Reconhecemos facilmente vieses cognitivos nos outros, mas temos dificuldade em reconhecê-los em nós mesmos.', example: '"Todos têm vieses, menos eu — eu penso de forma lógica e racional." Essa crença já é um viés.', antidote: 'Assuma que você tem vieses. A questão não é "tenho?" mas "quais tenho e quando se ativam?"' },
+  { cat: 'self', name: 'Viés de Autoatribuição', desc: 'Atribuímos sucessos a habilidades pessoais e fracassos a fatores externos. Protege o ego, mas distorce o aprendizado.', example: '"Passei no concurso por mérito. Mas não passei porque a prova foi injusta." Raramente o inverso.', antidote: 'Crie um diário de pós-mortem honesto: separe o que você controlou do que o acaso determinou, em sucessos e fracassos.' },
+  { cat: 'self', name: 'Viés de Projeção', desc: 'Assumimos que outros compartilham nossos pensamentos, crenças, valores e comportamentos — projetamos o interior próprio no mundo.', example: '"Todo mundo que me conhece bem sabe que sou justo." Mas "bem" significa coisas diferentes para pessoas diferentes.', antidote: 'Pesquise ativamente perspectivas que diferem das suas. Pergunte a pessoas diferentes o que pensam sobre uma situação.' },
+  { cat: 'self', name: 'Efeito Spotlight', desc: 'Acreditamos que as pessoas ao nosso redor percebem muito mais nossos erros, aparência e comportamentos do que realmente percebem.', example: 'Chegar com uma mancha na camisa para uma reunião — você pensa nisso o dia todo; ninguém mais notou.', antidote: 'Lembre-se: todos estão focados primariamente em si mesmos. Você ocupa muito menos a mente dos outros do que parece.' },
+  { cat: 'self', name: 'Dissonância Cognitiva', desc: 'Quando duas crenças entram em conflito, nosso cérebro resolve o desconforto distorcendo uma delas em vez de enfrentar a contradição.', example: '"Fumo, mas sou saudável" — a pessoa começa a minimizar riscos, encontrar exceções, ou desvalorizar estudos médicos.', antidote: 'Abrace o desconforto da contradição como dado valioso. Pergunte: "o que eu precisaria mudar para essas crenças coexistirem honestamente?"' },
+  { cat: 'self', name: 'Viés de Otimismo', desc: 'Acreditamos que coisas ruins têm menos probabilidade de acontecer conosco do que com outras pessoas — somos excepcionais na nossa própria narrativa.', example: '"Sei que acidentes de moto são perigosos, mas comigo é diferente." 80% dos fumantes acreditam ter menor risco de câncer que outros fumantes.', antidote: 'Aplique a você mesmo as estatísticas que você aceitaria para outros. Você não é estatisticamente especial na maioria dos riscos.' },
+  { cat: 'self', name: 'Efeito de Impacto', desc: 'Superestimamos sistematicamente o quanto eventos futuros — bons ou ruins — vão nos afetar emocionalmente e por quanto tempo.', example: '"Se eu perder esse emprego, minha vida acaba." — mas a maioria das pessoas se adapta em semanas e segue em frente.', antidote: 'Pesquise como pessoas reais se sentiram após eventos similares. Nossa capacidade de adaptação é sempre subestimada.' },
+  { cat: 'self', name: 'Superioridade Ilusória', desc: 'Acreditamos estar acima da média em praticamente todas as qualidades desejáveis — o que é matematicamente impossível para a maioria.', example: '93% dos motoristas americanos se consideram acima da média. 90% dos professores universitários acreditam que ensinam melhor que seus colegas.', antidote: 'Busque feedback anônimo e estruturado regularmente. Assuma que em qualquer habilidade nova, você provavelmente está na média.' },
+  { cat: 'self', name: 'Síndrome do Impostor', desc: 'Pessoas competentes duvidam de suas próprias conquistas, sentem que "não merecem" seu sucesso e vivem com medo de serem "desmascaradas".', example: 'Profissionais altamente qualificados atribuem seu sucesso à sorte ou ao acaso, sentindo que "enganaram todos até agora".', antidote: 'Liste evidências concretas de competência. Converse com pares de confiança. O sentimento de inadequação é distinto da realidade de inadequação.' },
+  { cat: 'self', name: 'Realismo Ingênuo', desc: 'Acreditamos ver a realidade como ela é, objetivamente — e que quem discorda ou está desinformado, ou é irracional, ou age de má fé.', example: '"Eu não tenho vieses políticos, só vejo os fatos. Quem discorda é que está sendo irracional ou influenciado."', antidote: 'Assuma que sua perspectiva é sempre parcial. A questão não é "tenho razão?" mas "o que precisaria aprender para entender o ponto de vista oposto?"' },
+  { cat: 'self', name: 'Viés de Introspecção', desc: 'Acreditamos conhecer nossas próprias motivações profundas, mas na maioria das vezes geramos racionalizações post-hoc para decisões tomadas por razões inconscientes.', example: '"Escolhi essa carreira por paixão" — mas fatores como salário dos pais, escola próxima e pressão social explicam a maioria das escolhas profissionais.', antidote: 'Trate suas narrativas sobre suas próprias motivações como hipóteses, não fatos. Busque evidências comportamentais, não apenas introspecção.' },
+  { cat: 'self', name: 'Viés de Autoconsistência', desc: 'Sentimos forte pressão interna para sermos consistentes com nossas posições e comportamentos anteriores — mudar de ideia parece uma ameaça à identidade.', example: 'Alguém que defendeu publicamente uma dieta por anos resiste a abandoná-la mesmo com evidências médicas contrárias — mudar seria admitir que esteve errado.', antidote: 'Separe sua identidade de suas opiniões. "Mudei de ideia com base em novas evidências" é uma afirmação de inteligência, não de fraqueza ou inconsistência.' },
+  { cat: 'self', name: 'Efeito de Falsa Singularidade', desc: 'Acreditamos que nossas qualidades positivas são mais raras e especiais do que realmente são, enquanto achamos que nossos defeitos são mais comuns.', example: '"Tenho um senso de humor único." "Sou mais empático que a maioria." — mas pesquisas mostram que a vasta maioria das pessoas acredita ter essas mesmas qualidades acima da média.', antidote: 'Assuma que suas qualidades positivas são provavelmente mais comuns do que parecem. Isso não as torna menos válidas — apenas calibra sua autopercepção.' },
+  { cat: 'self', name: 'Viés de Identidade Social', desc: 'Nossa identidade de grupo — time, religião, partido, profissão — molda percepções, julgamentos e lealdades de formas que frequentemente não reconhecemos como viés.', example: 'Torcedores do mesmo time avaliam lances idênticos de formas opostas. Membros do mesmo partido encontram virtudes em políticas que criticariam se fossem do adversário.', antidote: 'Antes de avaliar qualquer questão ligada ao seu grupo, pergunte: "como eu avaliaria isso se o outro grupo tivesse feito?"' },
+  { cat: 'self', name: 'Viés de Autocontrole', desc: 'Superestimamos nossa capacidade futura de resistir a tentações e manter disciplina — o "eu futuro" parece mais virtuoso do que o "eu presente" acaba sendo.', example: '"Na próxima semana começo a dieta." "Amanhã eu estudo." — o eu futuro parece mais disposto, mas quando chega a hora, o eu presente tem os mesmos impulsos de sempre.', antidote: 'Não confie no eu futuro; projete sistemas para o eu presente. Remova tentações do ambiente. Trate comprometimentos futuros com a mesma desconfiança que os presentes.' },
+  { cat: 'self', name: 'Viés de Autoaperfeiçoamento', desc: 'Acreditamos que estamos crescendo e melhorando constantemente — mas superestimamos o quanto de fato mudamos em relação ao nosso passado.', example: '"Sou muito mais maduro do que era há 5 anos." — mas pesquisas mostram que as pessoas sistematicamente superestimam o quanto mudaram e subestimam o quanto ainda vão mudar.', antidote: 'Consulte pessoas que te conhecem há anos para calibrar sua autopercepção de crescimento. O passado parece mais distante do que é; o futuro, mais próximo.' },
+];
+
+const grid = document.getElementById('grid');
+const searchInput = document.getElementById('searchInput');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const profBtns = document.querySelectorAll('.prof-btn');
+const modeBtns = document.querySelectorAll('.mode-btn');
+const countLabel = document.getElementById('countLabel');
+const catRow = document.getElementById('catRow');
+const profRow = document.getElementById('profRow');
+const profBanner = document.getElementById('profBanner');
+
+let currentMode = 'cat';
+let currentCat = 'todos';
+let currentProf = 'todos';
+let currentSearch = '';
+
+function render() {
+  const cards = document.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(card => {
+    const idx = parseInt(card.dataset.idx);
+    const matchSearch = !currentSearch
+      || card.dataset.name.includes(currentSearch)
+      || card.dataset.desc.includes(currentSearch)
+      || card.dataset.example.includes(currentSearch)
+      || card.dataset.antidote.includes(currentSearch);
+
+    let matchFilter;
+    if (currentMode === 'cat') {
+      matchFilter = currentCat === 'todos' || card.dataset.cat === currentCat;
+    } else {
+      if (currentProf === 'todos') {
+        matchFilter = true;
+      } else {
+        matchFilter = professions[currentProf].biases.includes(biases[idx].name);
+      }
+    }
+
+    if (matchFilter && matchSearch) { card.classList.remove('hidden'); visible++; }
+    else card.classList.add('hidden');
+  });
+
+  const emptyEl = document.getElementById('emptyState');
+  if (visible === 0 && !emptyEl) {
+    const e = document.createElement('p');
+    e.className = 'empty'; e.id = 'emptyState';
+    e.textContent = 'Nenhum viés encontrado.';
+    grid.appendChild(e);
+  } else if (visible > 0 && emptyEl) emptyEl.remove();
+
+  countLabel.textContent = `${visible} viés${visible !== 1 ? 'es' : ''} encontrado${visible !== 1 ? 's' : ''}`;
+}
+
+// Build cards
+biases.forEach((b, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.cat = b.cat;
+  card.dataset.name = b.name.toLowerCase();
+  card.dataset.desc = b.desc.toLowerCase();
+  card.dataset.example = b.example.toLowerCase();
+  card.dataset.antidote = b.antidote.toLowerCase();
+  card.dataset.idx = i;
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', b.name);
+  card.innerHTML = `
+    <span class="card-tag">${catNames[b.cat]}</span>
+    <h2>${b.name}</h2>
+    <p>${b.desc}</p>
+    <p class="expand-hint">↗ clique para exemplo e antídoto</p>
+  `;
+  card.addEventListener('click', () => openModal(i));
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(i); }
+  });
+  grid.appendChild(card);
+});
+
+render();
+
+// Mode toggle
+modeBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    modeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+    if (currentMode === 'cat') {
+      catRow.style.display = 'flex';
+      profRow.classList.remove('visible');
+      profBanner.classList.remove('visible');
+    } else {
+      catRow.style.display = 'none';
+      profRow.classList.add('visible');
+      updateProfBanner();
+    }
+    render();
+  });
+});
+
+// Category filters
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    render();
+  });
+});
+
+// Profession filters
+profBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    profBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentProf = btn.dataset.prof;
+    updateProfBanner();
+    render();
+  });
+});
+
+function updateProfBanner() {
+  if (currentMode !== 'prof' || currentProf === 'todos') {
+    profBanner.classList.remove('visible');
+    return;
+  }
+  const p = professions[currentProf];
+  document.getElementById('bannerIcon').textContent = p.icon;
+  document.getElementById('bannerName').textContent = `Vieses que mais afetam: ${p.label}`;
+  document.getElementById('bannerDesc').textContent = p.desc;
+  profBanner.classList.add('visible');
+}
+
+// Modal
+const overlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+const mTag      = document.getElementById('mTag');
+const mName     = document.getElementById('mName');
+const mDesc     = document.getElementById('mDesc');
+const mExample  = document.getElementById('mExample');
+const mAntidote = document.getElementById('mAntidote');
+
+function openModal(idx) {
+  const b = biases[idx];
+  const accent = getAccent(b.cat);
+  mTag.textContent      = catNames[b.cat];
+  mTag.style.color      = accent;
+  mName.textContent     = b.name;
+  mDesc.textContent     = b.desc;
+  mExample.textContent  = '📌 ' + b.example;
+  mAntidote.textContent = b.antidote;
+  overlay.classList.add('open');
+  setTimeout(() => modalClose.focus(), 50);
+}
+
+function getAccent(cat) {
+  return { memoria: '#f5c842', social: '#e05c5c', decisao: '#5ca8e0', info: '#7ec96e', self: '#c46ee0' }[cat];
+}
+
+// Search
+searchInput.addEventListener('input', () => {
+  currentSearch = searchInput.value.toLowerCase().trim();
+  render();
+});
+
+modalClose.addEventListener('click', () => overlay.classList.remove('open'));
+overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+</script>
+</body>
+</html>
